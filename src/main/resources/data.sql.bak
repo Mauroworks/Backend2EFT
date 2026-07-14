@@ -1,0 +1,49 @@
+-- Datos de prueba cargados automáticamente en H2
+INSERT INTO rol (id, nombre) VALUES (1, 'ADMIN');
+INSERT INTO rol (id, nombre) VALUES (2, 'USER');
+INSERT INTO rol (id, nombre) VALUES (3, 'VENDEDOR');
+
+-- Usuarios de prueba: username=admin, password=admin123
+-- Usuario admin: $2a$10$R9h7cIPz0OZFFuB5zNMKI.KHST3/Oy0jWMEJlYana5zDQSqJpaASi (password hasheada)
+INSERT INTO usuario (id, username, password) VALUES (1, 'admin', '$2a$10$R9h7cIPz0OZFFuB5zNMKI.KHST3/Oy0jWMEJlYana5zDQSqJpaASi');
+INSERT INTO usuario (id, username, password) VALUES (2, 'user1', '$2a$10$R9h7cIPz0OZFFuB5zNMKI.KHST3/Oy0jWMEJlYana5zDQSqJpaASi');
+
+INSERT INTO usuario_roles (usuario_id, rol_id) VALUES (1, 1);
+INSERT INTO usuario_roles (usuario_id, rol_id) VALUES (2, 2);
+
+-- Categorías
+INSERT INTO categoria (id, nombre) VALUES (1, 'Lacteos');
+INSERT INTO categoria (id, nombre) VALUES (2, 'Bebidas');
+INSERT INTO categoria (id, nombre) VALUES (3, 'Alimentos');
+
+-- Productos
+INSERT INTO producto (id, nombre, precio, stock, categoria_id) VALUES (1, 'Leche', 2500.0, 100, 1);
+INSERT INTO producto (id, nombre, precio, stock, categoria_id) VALUES (2, 'Queso', 3500.0, 50, 1);
+INSERT INTO producto (id, nombre, precio, stock, categoria_id) VALUES (3, 'Yogurt', 2000.0, 75, 1);
+INSERT INTO producto (id, nombre, precio, stock, categoria_id) VALUES (4, 'Jugo Natural', 1500.0, 200, 2);
+INSERT INTO producto (id, nombre, precio, stock, categoria_id) VALUES (5, 'Cafe', 4000.0, 120, 2);
+INSERT INTO producto (id, nombre, precio, stock, categoria_id) VALUES (6, 'Pan', 1200.0, 300, 3);
+INSERT INTO producto (id, nombre, precio, stock, categoria_id) VALUES (7, 'Arroz', 5000.0, 100, 3);
+
+-- Inventario
+INSERT INTO inventario (id, cantidad, fecha_movimiento, tipo_movimiento, producto_id) 
+VALUES (1, 50, CURRENT_TIMESTAMP(), 'Entrada', 1);
+INSERT INTO inventario (id, cantidad, fecha_movimiento, tipo_movimiento, producto_id) 
+VALUES (2, 30, CURRENT_TIMESTAMP(), 'Entrada', 2);
+INSERT INTO inventario (id, cantidad, fecha_movimiento, tipo_movimiento, producto_id) 
+VALUES (3, 25, CURRENT_TIMESTAMP(), 'Salida', 1);
+
+-- Ventas
+INSERT INTO venta (id, fecha, usuario_id) VALUES (1, CURRENT_TIMESTAMP(), 1);
+INSERT INTO venta (id, fecha, usuario_id) VALUES (2, CURRENT_TIMESTAMP(), 1);
+
+-- Detalles de venta
+INSERT INTO detalle_venta (id, cantidad, precio, producto_id, venta_id) VALUES (1, 2, 2500.0, 1, 1);
+INSERT INTO detalle_venta (id, cantidad, precio, producto_id, venta_id) VALUES (2, 3, 1500.0, 4, 1);
+INSERT INTO detalle_venta (id, cantidad, precio, producto_id, venta_id) VALUES (3, 1, 4000.0, 5, 2);
+INSERT INTO detalle_venta (id, cantidad, precio, producto_id, venta_id) VALUES (4, 5, 1200.0, 6, 2);
+
+-- Carrito
+INSERT INTO carrito (id, cantidad, producto_id, usuario_id) VALUES (1, 1, 1, 2);
+INSERT INTO carrito (id, cantidad, producto_id, usuario_id) VALUES (2, 2, 4, 2);
+INSERT INTO carrito (id, cantidad, producto_id, usuario_id) VALUES (3, 1, 5, 2);
