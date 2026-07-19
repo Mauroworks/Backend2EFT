@@ -12,7 +12,7 @@
 	<artifactId>minimarket</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>minimarket</name>
-	<description>istema para la gestión de un Minimarket</description>
+	<description>Sistema para la gestión de un Minimarket</description>
 	<url/>
 	<licenses>
 		<license/>
@@ -96,6 +96,25 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-hateoas</artifactId>
+		</dependency>
+
+		<!-- JWT -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-api</artifactId>
+			<version>0.12.6</version>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-impl</artifactId>
+			<version>0.12.6</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-jackson</artifactId>
+			<version>0.12.6</version>
+			<scope>runtime</scope>
 		</dependency>
 	</dependencies>
 

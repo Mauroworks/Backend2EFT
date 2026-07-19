@@ -3,6 +3,7 @@ package com.minimarket.controller;
 import com.minimarket.entity.DetalleVenta;
 import com.minimarket.service.DetalleVentaService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -13,6 +14,7 @@ import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
 import org.springframework.hateoas.server.mvc.WebMvcLinkBuilder;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,18 +22,21 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/detalle-ventas")
-@Tag(name = "Detalle Ventas", description = "Detalles de las ventas realizadas (productos, cantidades, precios)")
-@SecurityRequirement(name = "basicAuth")
+@Tag(name = "Detalle Ventas", description = "Desglose de productos, cantidades y precios dentro de cada transacción de venta")
+@SecurityRequirement(name = "bearerAuth")
 public class DetalleVentaController {
 
     @Autowired
     private DetalleVentaService detalleVentaService;
 
-    @Operation(summary = "Listar todos los detalles de venta")
+    @Operation(summary = "Consultar detalles de todas las ventas",
+            description = "Retorna el desglose completo de productos incluidos en cada venta registrada con enlaces HATEOAS.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Lista de detalles obtenida"),
-            @ApiResponse(responseCode = "401", description = "No autenticado")
+            @ApiResponse(responseCode = "200", description = "Detalles de ventas obtenidos exitosamente"),
+            @ApiResponse(responseCode = "401", description = "Token JWT inválido o ausente"),
+            @ApiResponse(responseCode = "403", description = "Acceso restringido: se requiere rol ADMINISTRADOR o CAJERO")
     })
+    @PreAuthorize("hasAnyAuthority('ADMINISTRADOR', 'CAJERO')")
     @GetMapping
     public CollectionModel<EntityModel<DetalleVenta>> listarDetalleVentas() {
         List<DetalleVenta> detalles = detalleVentaService.findAll();
@@ -42,14 +47,19 @@ public class DetalleVentaController {
         return CollectionModel.of(recursos, selfLink);
     }
 
-    @Operation(summary = "Obtener detalle de venta por ID")
+    @Operation(summary = "Detalle de una línea de venta",
+            description = "Obtiene la información de un detalle específico de una venta por su identificador.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Detalle encontrado"),
-            @ApiResponse(responseCode = "404", description = "Detalle no encontrado"),
-            @ApiResponse(responseCode = "401", description = "No autenticado")
+            @ApiResponse(responseCode = "200", description = "Detalle localizado correctamente"),
+            @ApiResponse(responseCode = "404", description = "El detalle solicitado no fue encontrado"),
+            @ApiResponse(responseCode = "401", description = "Token JWT inválido o ausente"),
+            @ApiResponse(responseCode = "403", description = "Acceso restringido: se requiere rol ADMINISTRADOR o CAJERO")
     })
+    @PreAuthorize("hasAnyAuthority('ADMINISTRADOR', 'CAJERO')")
     @GetMapping("/{id}")
-    public ResponseEntity<EntityModel<DetalleVenta>> obtenerDetalleVentaPorId(@PathVariable Long id) {
+    public ResponseEntity<EntityModel<DetalleVenta>> obtenerDetalleVentaPorId(
+            @Parameter(description = "Identificador del detalle de venta", required = true, example = "1")
+            @PathVariable Long id) {
         DetalleVenta detalleVenta = detalleVentaService.findById(id);
         if (detalleVenta != null) {
             return ResponseEntity.ok(toEntityModel(detalleVenta));
@@ -57,24 +67,30 @@ public class DetalleVentaController {
         return ResponseEntity.notFound().build();
     }
 
-    @Operation(summary = "Crear un detalle de venta")
+    @Operation(summary = "Registrar un nuevo detalle de venta",
+            description = "Agrega una línea de producto a una venta existente. Solo cajeros y administradores pueden realizar esta operación.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Detalle creado"),
-            @ApiResponse(responseCode = "400", description = "Datos inválidos"),
-            @ApiResponse(responseCode = "401", description = "No autenticado")
+            @ApiResponse(responseCode = "200", description = "Detalle registrado exitosamente"),
+            @ApiResponse(responseCode = "400", description = "Los datos del detalle son inconsistentes"),
+            @ApiResponse(responseCode = "401", description = "Token JWT inválido o ausente"),
+            @ApiResponse(responseCode = "403", description = "Acceso denegado: se requiere rol ADMINISTRADOR o CAJERO")
     })
+    @PreAuthorize("hasAnyAuthority('ADMINISTRADOR', 'CAJERO')")
     @PostMapping
     public EntityModel<DetalleVenta> guardarDetalleVenta(@RequestBody DetalleVenta detalleVenta) {
         DetalleVenta nuevo = detalleVentaService.save(detalleVenta);
         return toEntityModel(nuevo);
     }
 
-    @Operation(summary = "Actualizar un detalle de venta")
+    @Operation(summary = "Modificar un detalle de venta",
+            description = "Actualiza la cantidad o precio de una línea de producto dentro de una venta. Acceso exclusivo para administradores.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Detalle actualizado"),
-            @ApiResponse(responseCode = "404", description = "Detalle no encontrado"),
-            @ApiResponse(responseCode = "401", description = "No autenticado")
+            @ApiResponse(responseCode = "200", description = "Detalle actualizado correctamente"),
+            @ApiResponse(responseCode = "404", description = "El detalle a modificar no existe"),
+            @ApiResponse(responseCode = "401", description = "Token JWT inválido o ausente"),
+            @ApiResponse(responseCode = "403", description = "Acceso denegado: se requiere rol ADMINISTRADOR")
     })
+    @PreAuthorize("hasAuthority('ADMINISTRADOR')")
     @PutMapping("/{id}")
     public ResponseEntity<EntityModel<DetalleVenta>> actualizarDetalleVenta(@PathVariable Long id, @RequestBody DetalleVenta detalleVenta) {
         DetalleVenta existente = detalleVentaService.findById(id);
@@ -85,12 +101,15 @@ public class DetalleVentaController {
         return ResponseEntity.notFound().build();
     }
 
-    @Operation(summary = "Eliminar un detalle de venta")
+    @Operation(summary = "Eliminar un detalle de venta",
+            description = "Remueve una línea de producto de una venta. Solo administradores pueden ejecutar esta acción.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "204", description = "Detalle eliminado"),
-            @ApiResponse(responseCode = "404", description = "Detalle no encontrado"),
-            @ApiResponse(responseCode = "401", description = "No autenticado")
+            @ApiResponse(responseCode = "204", description = "Detalle eliminado exitosamente"),
+            @ApiResponse(responseCode = "404", description = "El detalle indicado no fue hallado"),
+            @ApiResponse(responseCode = "401", description = "Token JWT inválido o ausente"),
+            @ApiResponse(responseCode = "403", description = "Acceso denegado: se requiere rol ADMINISTRADOR")
     })
+    @PreAuthorize("hasAuthority('ADMINISTRADOR')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarDetalleVenta(@PathVariable Long id) {
         DetalleVenta detalleVenta = detalleVentaService.findById(id);

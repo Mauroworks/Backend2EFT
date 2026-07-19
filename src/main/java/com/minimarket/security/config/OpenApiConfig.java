@@ -15,22 +15,25 @@ public class OpenApiConfig {
 
     @Bean
     public OpenAPI customOpenAPI() {
+        final String securitySchemeName = "bearerAuth";
         return new OpenAPI()
                 .info(new Info()
                         .title("Minimarket Plus API")
-                        .version("1.0")
-                        .description("API REST para la gestión de un minimarket con autenticación básica, autorización basada en roles y navegación HATEOAS entre recursos.")
+                        .version("2.0")
+                        .description("API REST para la gestión de un minimarket con autenticación JWT, autorización basada en roles (ADMINISTRADOR, CAJERO, CLIENTE) y navegación HATEOAS entre recursos.")
                         .contact(new Contact()
                                 .name("Desarrollo DUOC UC")
                                 .email("contacto@minimarket.cl"))
                         .license(new License()
                                 .name("Apache 2.0")
                                 .url("https://www.apache.org/licenses/LICENSE-2.0")))
-                .addSecurityItem(new SecurityRequirement().addList("basicAuth"))
+                .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))
                 .components(new Components()
-                        .addSecuritySchemes("basicAuth", new SecurityScheme()
-                                .name("basicAuth")
+                        .addSecuritySchemes(securitySchemeName, new SecurityScheme()
+                                .name(securitySchemeName)
                                 .type(SecurityScheme.Type.HTTP)
-                                .scheme("basic")));
+                                .scheme("bearer")
+                                .bearerFormat("JWT")
+                                .description("Ingrese el token JWT obtenido del endpoint /api/auth/login")));
     }
 }

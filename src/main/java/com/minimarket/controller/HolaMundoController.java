@@ -8,16 +8,16 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@Tag(name = "Público", description = "Endpoints públicos sin autenticación")
+@Tag(name = "Público", description = "Endpoints accesibles sin autenticación para verificación del servicio")
 public class HolaMundoController {
 
-    @Operation(summary = "Endpoint de prueba",
-            description = "Retorna un saludo público para verificar que la aplicación está funcionando")
+    @Operation(summary = "Verificación de disponibilidad del servicio",
+            description = "Endpoint público que confirma que la API del minimarket está operativa y respondiendo correctamente.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Saludo generado exitosamente")
+            @ApiResponse(responseCode = "200", description = "Servicio funcionando correctamente")
     })
     @GetMapping("/public/hola")
     public String holaMundo() {
-        return "Hola Mundo!";
+        return "Hola Mundo! Minimarket API v2.0 - Servicio operativo";
     }
 }
